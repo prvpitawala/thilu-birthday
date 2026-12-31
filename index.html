@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Mino</title>
+<meta name="description" content="A birthday surprise, made just for Mino.">
+<meta name="theme-color" content="#170a2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --night: #170a2b;
+  --lilac: #e3d0fa;
+  --white: #fbf7ff;
+  --violet: #5b2a96;
+  --ink: #2a1147;
+  --script: "Pinyon Script", "Segoe Script", "Snell Roundhand", cursive;
+  --text: Alegreya, Georgia, "Times New Roman", serif;
+  --ease: cubic-bezier(.22, .8, .25, 1);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(ellipse 75% 65% at 50% 36%, #56308a, #331a5c 52%, var(--night));
+  color: var(--white);
+  font: 1.2rem/1.5 var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#garden { transition: opacity 1.4s; }
+#sparkle { z-index: 3; }
+body.reading #sparkle { z-index: 1; }
+body.candlelight #garden { opacity: .5; }
+
+/* Scenes: each fills the screen; the bottom padding leaves room for the flowers */
+.scene {
+  position: fixed; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px 25vh;
+  text-align: center;
+  overflow-y: auto;
+  animation: arrive 1s var(--ease) both;
+}
+.scene.leaving { animation: leave .5s ease both; pointer-events: none; }
+@keyframes arrive { from { opacity: 0; transform: translateY(18px); } }
+@keyframes leave { to { opacity: 0; transform: translateY(-14px); } }
+
+h1, h2 { margin: 0; font-weight: 400; text-wrap: balance; }
+h1:focus, h2:focus { outline: 0; }
+.ask { font-size: clamp(2.2rem, 7vw, 3.8rem); line-height: 1.08; font-style: italic; }
+.soft { margin: 0; color: var(--lilac); font-size: clamp(1.15rem, 2.6vw, 1.35rem); text-wrap: balance; }
+
+.btn {
+  min-height: 52px; padding: 10px 30px 12px;
+  border: 0; border-radius: 26px;
+  background: var(--lilac); color: var(--ink);
+  font: 500 1.2rem/1.2 var(--text);
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(14, 4, 32, .4);
+  transition: background .2s, transform .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { background: #fff; transform: translateY(-2px); }
+.btn:active { transform: none; }
+.quiet { background: #6a3fab; color: var(--white); }
+.quiet:hover { background: #7d52c0; }
+:focus-visible { outline: 3px solid #ffffff; outline-offset: 4px; }
+
+/* Envelope */
+.envelope {
+  --w: min(84vw, 460px, 58vh);
+  position: relative; width: var(--w); height: calc(var(--w) * .64);
+  margin: calc(var(--w) * .3) 0 30px; padding: 0; border: 0; background: none; color: var(--ink);
+  cursor: pointer; perspective: 1200px;
+  filter: drop-shadow(0 24px 30px rgba(14, 4, 32, .5));
+  transition: transform .5s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.envelope:hover { transform: translateY(-5px) rotate(-.6deg); }
+.envelope > * { position: absolute; display: block; }
+.envelope svg { inset: 0; width: 100%; height: 100%; }
+.back { inset: 0; border-radius: 6px; background: #5b2a96; }
+.card {
+  left: 5%; right: 5%; top: 6%; height: 86%; z-index: 1;
+  border-radius: 4px; background: var(--white);
+  font: calc(var(--w) * .17)/1 var(--script); padding-top: 9%;
+  transition: transform 1.1s .55s var(--ease);
+}
+.pocket { z-index: 2; }
+.flap {
+  z-index: 3; transform-origin: 50% 0; backface-visibility: visible;
+  transition: transform .7s ease-in-out, z-index 0s .36s;
+}
+.envelope .seal {
+  z-index: 4; inset: 40% auto auto 39.5%; width: 21%; height: auto; aspect-ratio: 1;
+  transition: opacity .3s, transform .3s;
+}
+.envelope.open .seal { opacity: 0; transform: scale(1.25); }
+.open .flap { transform: rotateX(178deg); z-index: 0; }
+.open .card { transform: translateY(-52%); }
+.open .shadow { opacity: 0; }
+.open + .soft { opacity: 0; }
+.soft { transition: opacity .4s; }
+
+/* Question */
+.choices { position: relative; width: min(100%, 620px); height: clamp(150px, 27vh, 250px); margin-top: 22px; }
+.choices .btn { position: absolute; left: 50%; top: 50%; min-width: 124px; }
+#yes { margin: -26px 0 0 -136px; }
+#no { margin: -26px 0 0 12px; transition: transform .45s var(--ease), background .2s; touch-action: manipulation; }
+#tease {
+  position: fixed; left: 0; top: 0; z-index: 2; width: max-content; max-width: 90vw;
+  display: flex; align-items: center; gap: 10px; padding: 10px 20px 11px 15px; border-radius: 16px; background: var(--white); color: var(--violet);
+  font: 500 1.15rem/1.25 var(--text); box-shadow: 0 18px 44px rgba(0, 0, 0, .4);
+  pointer-events: none; opacity: 0; transition: opacity .3s;
+}
+#tease.show { opacity: 1; animation: pop .45s cubic-bezier(.3, 1.5, .5, 1); }
+#tease span { font-size: 1.6rem; line-height: 1; }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } }
+
+/* Birthday reveal */
+.greeting { font-style: italic; font-size: clamp(2rem, 6.4vw, 4.2rem); line-height: 1; display: block; margin-bottom: .3em; }
+.name {
+  display: block; font: clamp(6rem, 26vw, 13rem)/.86 var(--script);
+  font-size: min(clamp(6rem, 26vw, 13rem), 27vh);
+  color: var(--lilac); padding: .06em .2em .12em; margin: 0 -.2em;
+  animation: write 2.4s .5s cubic-bezier(.5, .1, .3, 1) both;
+}
+@keyframes write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -10% -20% 0); } }
+#birthday .btn { margin-top: 26px; animation: arrive .9s 2.5s var(--ease) both; }
+
+/* Letter */
+#letter { padding-bottom: 20px; justify-content: safe center; }
+.paper {
+  width: min(100%, 680px); flex: none;
+  padding: clamp(24px, min(6vw, 5vh), 56px) clamp(24px, 7vw, 64px);
+  border-radius: 4px; background: var(--white); color: var(--ink);
+  text-align: left; box-shadow: 0 30px 70px rgba(14, 4, 32, .6);
+}
+.paper h2 { font: clamp(2.7rem, 5vw, 3.8rem)/1 var(--script); color: var(--violet); margin-bottom: 18px; }
+.paper p { margin: 0 0 .7em; font-size: clamp(1.06rem, 1.6vw, 1.2rem); line-height: 1.42; }
+.paper .big { font-style: italic; font-size: clamp(1.4rem, 2.6vw, 1.85rem); line-height: 1.25; color: var(--violet); }
+.paper .btn { background: var(--violet); color: var(--white); box-shadow: none; margin-top: 10px; }
+.paper .btn:hover { background: #7440b8; }
+
+/* Cake */
+#cake { padding-bottom: 9vh; }
+.cake { --c: min(88vw, 460px, 58vh); position: relative; width: var(--c); height: calc(var(--c) * .92); margin: 6px 0 16px; flex: none; }
+.cake > svg { position: absolute; inset: auto 0 0; width: 100%; height: auto; overflow: visible; }
+.candles { position: absolute; left: 17%; right: 17%; bottom: 57.5%; height: 36%; display: flex; }
+.candle {
+  position: relative; flex: 1; height: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.candle:nth-child(odd) { transform: translateY(5%); }
+.candle:nth-child(3) { transform: translateY(9%); }
+.stick {
+  position: absolute; bottom: 0; left: 50%; width: 11px; height: 58%; margin-left: -5.5px; border-radius: 3px 3px 5px 5px;
+  background: linear-gradient(90deg, rgba(255,255,255,.35), transparent 45%, rgba(50,15,95,.3)), repeating-linear-gradient(155deg, #fbf7ff 0 7px, #9a68d8 7px 13px);
+}
+.stick::before { content: ""; position: absolute; left: 5px; top: -7px; width: 2px; height: 8px; background: #2a1147; }
+.flame {
+  position: absolute; bottom: 61%; left: 50%; width: 15px; height: 32px; margin-left: -7.5px;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: radial-gradient(ellipse at 50% 78%, #fff 12%, #ffe29a 38%, #ff9f45 78%);
+  box-shadow: 0 0 22px 7px rgba(255, 176, 84, .5), 0 0 70px 22px rgba(255, 160, 80, .22);
+  transform-origin: 50% 100%; animation: flicker 1.3s ease-in-out infinite alternate;
+  transition: opacity .25s;
+}
+.candle:nth-child(2n) .flame { animation-duration: 1.7s; animation-delay: -.6s; }
+.candle:nth-child(3n) .flame { animation-duration: 1.1s; animation-delay: -.3s; }
+@keyframes flicker { from { transform: rotate(-3deg) scale(1, .94); } to { transform: rotate(3deg) scale(.93, 1.07); } }
+.out { cursor: default; }
+.out .flame { opacity: 0; animation: none; }
+.out::after {
+  content: ""; position: absolute; left: 50%; bottom: 62%; width: 8px; height: 34px; margin-left: -4px;
+  border-radius: 50%; background: rgba(245, 238, 255, .5); opacity: 0; animation: smoke 1.6s ease-out;
+}
+@keyframes smoke { from { opacity: .7; transform: scaleY(.4); } to { opacity: 0; transform: translate(10px, -50px) scale(2.2, 1.5); } }
+#cake .ask { min-height: 1.1em; }
+.after { min-height: 52px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
+
+#sound {
+  position: fixed; z-index: 5; right: max(14px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top));
+  width: 46px; height: 46px; padding: 12px; border: 0; border-radius: 50%;
+  background: #6a3fab; color: var(--lilac); cursor: pointer;
+}
+#sound svg { display: block; width: 22px; height: 22px; }
+#sound[aria-pressed=true] .mute, #sound[aria-pressed=false] .wave { display: none; }
+
+@media (max-height: 520px) {
+  .scene { padding-bottom: 40px; justify-content: safe center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="garden" aria-hidden="true"></canvas>
+<canvas id="sparkle" aria-hidden="true"></canvas>
+
+<button id="sound" type="button" aria-label="Music" aria-pressed="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z" fill="currentColor"/>
+    <path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>
+    <path class="mute" d="M16 9.500l5 5M21 9.500l-5 5"/>
+  </svg>
+</button>
+
+<main>
+  <section class="scene" id="welcome">
+    <button class="envelope" id="envelope" type="button" aria-label="Open the envelope for Mino">
+      <span class="back"></span>
+      <span class="card">Hello, Mino</span>
+      <svg class="pocket" viewBox="0 0 500 320" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 6 252 190 0 316z" fill="#cdb3ee"/>
+        <path d="M500 6 248 190 500 316z" fill="#c1a3e8"/>
+        <path d="M0 314 232 156q18-13 36 0L500 314q0 6-6 6H6q-6 0-6-6z" fill="#e0cff7"/>
+      </svg>
+      <svg class="flap" viewBox="0 0 500 320" preserveAspectRatio="none" aria-hidden="true">
+        <path class="shadow" d="M2 4 230 194q20 15 40 0L498 4z" fill="#3f1a72" opacity=".3" transform="translate(0 7)"/>
+        <path d="M6 0h488q8 0 4 6L270 186q-20 15-40 0L2 6q-4-6 4-6z" fill="#efe5fc"/>
+      </svg>
+      <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M50 4c12-3 18 4 27 9s16 12 17 24-1 17-2 27-10 18-20 24-17 7-28 6-20-4-28-12S5 66 5 54s0-22 8-32S36 7 50 4z" fill="#2c0f55" transform="translate(1 3)"/>
+        <path d="M50 4c12-3 18 4 27 9s16 12 17 24-1 17-2 27-10 18-20 24-17 7-28 6-20-4-28-12S5 66 5 54s0-22 8-32S36 7 50 4z" fill="#7a45bd"/>
+        <circle cx="50" cy="49" r="33" fill="#5b2a96"/>
+        <path d="M18 57a33 33 0 0 0 64 0 34 34 0 0 1-64 0z" fill="#a77be0"/>
+        <text x="48" y="66" text-anchor="middle" font-size="50" fill="#eadcfb" style="font-family:var(--script)">M</text>
+      </svg>
+    </button>
+    <p class="soft">Someone made this for you. Tap to open it.</p>
+  </section>
+
+  <section class="scene" id="question" hidden>
+    <h1 class="ask" tabindex="-1">Will you celebrate with me?</h1>
+    <div id="tease" role="status"></div>
+    <div class="choices" id="choices">
+      <button class="btn" id="yes" type="button">Yes, always</button>
+      <button class="btn quiet" id="no" type="button">No</button>
+    </div>
+  </section>
+
+  <section class="scene" id="birthday" hidden>
+    <h1 tabindex="-1"><span class="greeting">Happy birthday,</span> <span class="name">Mino</span></h1>
+    <button class="btn" type="button" data-go="letter">Read my letter</button>
+  </section>
+
+  <section class="scene" id="letter" hidden>
+    <article class="paper">
+      <h2 tabindex="-1">Dear Mino,</h2>
+      <p>Happy birthday to my cutest girl.</p>
+      <p>December 7 was the luckiest day of my life. Heaven lost an angel that day, and I found her.</p>
+      <p>I was struggling with everything, and I never thought I would find someone like you. Then, so unexpectedly, there you were.</p>
+      <p>I have enjoyed every moment with you since. All the bad energy has gone away from me, and my heart feels so relaxed, as if the whole world has slowed down. And we have laughed so much these past few days.</p>
+      <p class="big">Before I ever saw your face, I fell in love with your beautiful heart.</p>
+      <p>I’m waiting for the day I finally see you. Until then, come and make a wish, my love. Your cake is waiting.</p>
+      <button class="btn" type="button" data-go="cake">Bring out the cake</button>
+    </article>
+  </section>
+
+  <section class="scene" id="cake" hidden>
+    <h2 class="ask" id="wish" tabindex="-1" aria-live="polite">Make a wish, Mino</h2>
+    <p class="soft" id="hint">Then tap each candle to blow it out.</p>
+    <div class="cake">
+      <svg viewBox="0 0 460 275" aria-hidden="true">
+        <defs>
+          <linearGradient id="side"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#efe5fc"/><stop offset="1" stop-color="#b193dc"/></linearGradient>
+          <linearGradient id="low"><stop offset="0" stop-color="#cfb4f0"/><stop offset=".45" stop-color="#a97fdc"/><stop offset="1" stop-color="#5f3499"/></linearGradient>
+          <linearGradient id="plate"><stop offset="0" stop-color="#fbf7ff"/><stop offset="1" stop-color="#bfa9de"/></linearGradient>
+        </defs>
+        <path d="M185 245h90l22 26q-67 10-134 0z" fill="url(#plate)"/>
+        <ellipse cx="230" cy="244" rx="226" ry="21" fill="#8468ad"/>
+        <ellipse cx="230" cy="239" rx="226" ry="21" fill="url(#plate)"/>
+        <path d="M32 146v88c30 23 366 23 396 0v-88z" fill="url(#low)"/>
+        <ellipse cx="230" cy="146" rx="198" ry="25" fill="#e4d3f9"/>
+        <path d="M72 38v108c40 22 276 22 316 0V38z" fill="url(#side)"/>
+        <path id="icing" fill="#ffffff"/>
+        <ellipse cx="230" cy="36" rx="160" ry="23" fill="#ffffff"/>
+        <ellipse cx="230" cy="37" rx="146" ry="18" fill="#f3ebfd"/>
+        <g id="pearls" fill="#fbf7ff"></g>
+        <g id="sugar"></g>
+      </svg>
+      <div class="candles" id="candles"></div>
+    </div>
+    <div class="after">
+      <button class="btn" id="relight" type="button" hidden>Light them again</button>
+      <button class="btn quiet" id="again" type="button" hidden>Start over</button>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- Painting flowers ---------- */
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const span = (a, b) => a + rnd() * (b - a);
+const SIZE = 340;
+
+// Each palette: shadow, middle, light edge
+const COLOURS = {
+  orchid:   ['#6d2a86', '#c98be0', '#f6e0fb'],
+  violet:   ['#3a1470', '#8250c8', '#c9a6f2'],
+  lavender: ['#5d4aa8', '#a99be6', '#e6e0fd'],
+  white:    ['#a58cc9', '#eee4fa', '#ffffff'],
+  plum:     ['#22083f', '#5a2190', '#a56ad6'],
+  lilac:    ['#5b3a78', '#b596dc', '#eadcf8']
+};
+const KINDS = {
+  peony:   { petals: [9, 9, 8, 7, 6, 5], shrink: .148, wide: .62 },
+  rose:    { petals: [6, 6, 5, 5, 4, 4, 3], shrink: .128, wide: .86 },
+  anemone: { petals: [7, 6], shrink: .12, wide: .6, heart: '#1d0b38' },
+  daisy:   { petals: [15, 13], shrink: .1, wide: .25, heart: '#e9b949' }
+};
+
+const sheet = () => {
+  const c = document.createElement('canvas');
+  c.width = c.height = SIZE;
+  const g = c.getContext('2d');
+  g.translate(SIZE / 2, SIZE / 2);
+  return [c, g];
+};
+
+function petal(g, r, w, [dark, mid, light]) {
+  const n = span(.9, 1), k = span(-.06, .06) * r;
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.bezierCurveTo(-w * .55, -r * .2, -w * 1.15, -r * .92, -w * .36, -r * .98);
+  g.quadraticCurveTo(-w * .1, -r * 1.01, k, -r * n);
+  g.quadraticCurveTo(w * .12, -r * 1.02, w * .38, -r * .97);
+  g.bezierCurveTo(w * 1.15, -r * .9, w * .55, -r * .2, 0, 0);
+  const f = g.createRadialGradient(0, 0, r * .12, 0, 0, r);
+  f.addColorStop(0, dark); f.addColorStop(.55, mid); f.addColorStop(1, light);
+  g.fillStyle = f;
+  g.shadowColor = dark; g.shadowBlur = SIZE * .035; g.shadowOffsetY = SIZE * .008;
+  g.fill();
+  g.shadowColor = 'transparent';
+  g.save(); g.clip();
+  g.strokeStyle = dark; g.globalAlpha = .13; g.lineWidth = 1.3;
+  for (let i = -2; i <= 2; i++) {
+    g.beginPath(); g.moveTo(0, 0);
+    g.quadraticCurveTo(i * w * .3, -r * .5, i * w * .24, -r * .9); g.stroke();
+  }
+  g.globalAlpha = .55; g.strokeStyle = light; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-w * .4, -r * .97); g.quadraticCurveTo(0, -r * 1.02, w * .4, -r * .96); g.stroke();
+  g.restore();
+}
+
+// Returns the layers (for opening) and the finished flower (for drawing cheaply)
+function paintFlower(kind, colour) {
+  const K = KINDS[kind], tones = COLOURS[colour], layers = [];
+  const [full, fg] = sheet();
+  K.petals.forEach((n, i) => {
+    const [c, g] = sheet(), r = SIZE * .455 * (1 - i * K.shrink), turn = span(0, TAU);
+    for (let p = 0; p < n; p++) {
+      g.save(); g.rotate(turn + p / n * TAU + span(-.09, .09));
+      petal(g, r * span(.93, 1.03), r * K.wide * span(.9, 1.1), tones);
+      g.restore();
+    }
+    layers.push(c);
+  });
+  const [c, g] = sheet();
+  if (K.heart) {
+    const r = SIZE * (kind === 'daisy' ? .085 : .065);
+    if (kind === 'anemone') for (let i = 0; i < 34; i++) {
+      const a = i / 34 * TAU, d = r * span(1.5, 2.1);
+      g.strokeStyle = K.heart; g.lineWidth = 1.2; g.globalAlpha = .7;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); g.stroke();
+      g.globalAlpha = 1; g.fillStyle = K.heart;
+      g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, 3.4, 0, TAU); g.fill();
+    }
+    g.fillStyle = K.heart; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+    g.fillStyle = kind === 'daisy' ? '#ffd27a' : '#6a4a72';
+    for (let i = 0; i < 40; i++) {
+      const a = i * 2.4, d = r * .85 * Math.sqrt(i / 40);
+      g.beginPath(); g.arc(Math.cos(a) * d - 1, Math.sin(a) * d - 1, 1.9, 0, TAU); g.fill();
+    }
+  } else {
+    const f = g.createRadialGradient(0, 0, 0, 0, 0, SIZE * .07);
+    f.addColorStop(0, tones[0]); f.addColorStop(1, 'transparent');
+    g.fillStyle = f; g.fillRect(-60, -60, 120, 120);
+  }
+  layers.push(c);
+  layers.forEach(l => fg.drawImage(l, -SIZE / 2, -SIZE / 2));
+  return { layers, full };
+}
+
+function shade(img, amount) {
+  const [c, g] = sheet();
+  g.drawImage(img, -SIZE / 2, -SIZE / 2);
+  g.globalCompositeOperation = 'source-atop';
+  g.globalAlpha = amount; g.fillStyle = '#1c0c38';
+  g.fillRect(-SIZE / 2, -SIZE / 2, SIZE, SIZE);
+  return c;
+}
+
+function paintLeaf(dark, light) {
+  const [c, g] = sheet();
+  const r = SIZE * .47;
+  const edge = new Path2D(`M0 ${r}C${r * .62} ${r * .3} ${r * .42} ${-r * .55} 0 ${-r}C${-r * .42} ${-r * .55} ${-r * .62} ${r * .3} 0 ${r}z`);
+  for (const s of [-1, 1]) {
+    g.beginPath(); g.moveTo(0, r);
+    g.bezierCurveTo(s * r * .62, r * .3, s * r * .42, -r * .55, 0, -r); g.closePath();
+    const f = g.createLinearGradient(0, r, s * r * .3, -r);
+    f.addColorStop(0, dark); f.addColorStop(1, s < 0 ? light : dark);
+    g.fillStyle = f; g.fill();
+  }
+  g.clip(edge);
+  g.strokeStyle = light; g.globalAlpha = .55; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(0, r); g.lineTo(0, -r * .9); g.stroke();
+  g.lineWidth = 1.3;
+  for (let y = -.6; y < .8; y += .2) for (const s of [-1, 1]) {
+    g.beginPath(); g.moveTo(0, y * r); g.quadraticCurveTo(s * r * .16, y * r - 14, s * r * .3, y * r - 44); g.stroke();
+  }
+  return c;
+}
+
+const MIX = [
+  ['peony', 'orchid'], ['rose', 'violet'], ['anemone', 'white'], ['peony', 'lavender'], ['rose', 'plum'],
+  ['peony', 'white'], ['daisy', 'white'], ['rose', 'orchid'], ['anemone', 'lilac'], ['peony', 'violet']
+];
+const sprites = MIX.map(m => {
+  const s = paintFlower(...m);
+  // Row 0 is nearest; rows further back sit deeper in shadow
+  return [0, .24, .46].map(d => d ? { layers: s.layers.map(l => shade(l, d)), full: shade(s.full, d) } : s);
+});
+const leaves = [paintLeaf('#2f5450', '#86ad97'), paintLeaf('#2c4055', '#64829a'), paintLeaf('#2a2d52', '#4d5a8c')];
+
+/* ---------- Planting the garden ---------- */
+const garden = $('garden'), gx = garden.getContext('2d');
+const spark = $('sparkle'), sx = spark.getContext('2d');
+let W, H, plants = [], foliage = [], flies = [], stage = 0;
+
+function plant() {
+  W = innerWidth; H = innerHeight;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  for (const [c, g] of [[garden, gx], [spark, sx]]) {
+    c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  seed = 41;
+  const old = plants, R = clamp(Math.min(W * .15, H * .115), 44, 104);
+  plants = []; foliage = [];
+  const wide = W > H;
+  for (let row = 2; row >= 0; row--) {
+    const n = Math.ceil(W / (R * (1.12 + row * .12))) + 1;
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), edge = Math.pow(Math.abs(u - .5) * 2, wide ? 2.3 : 2);
+      // Low in the middle, climbing at both sides
+      const top = H * (.07 + edge * (wide ? .5 : .2)) + R * .5;
+      const x = u * W + span(-.3, .3) * R, y = H - top * [.18, .6, 1][row] - span(-.2, .3) * R;
+      const pick = Math.floor(rnd() * MIX.length), small = MIX[pick][0] === 'daisy';
+      plants.push({
+        x, y, row, pick, r: R * span(.8, 1.18) * (small ? .7 : 1) * (1 - row * .06),
+        root: x + (W / 2 - x) * .12 + span(-20, 20), turn: span(0, TAU), squash: span(.8, 1), lean: span(-.4, .4),
+        phase: span(0, TAU), wait: Math.abs(u - .5) * 1.6 + span(0, .8), b: 0, since: 0
+      });
+      for (let k = 0; k < 3; k++) foliage.push({
+        x: x + span(-1, 1) * R, y: y + span(-.5, .9) * R, a: span(-1.15, 1.15), r: R * span(.7, 1.12),
+        row, img: leaves[row], phase: span(0, TAU), of: plants.length - 1
+      });
+    }
+  }
+  if (old.length) plants.forEach(p => { if (p.row <= stage) { p.b = 1; p.since = -99; } });
+  flies = Array.from({ length: calm ? 0 : 26 }, () => ({ x: rnd() * W, y: rnd() * H * .8, p: span(0, TAU), s: span(.3, 1) }));
+}
+
+const soft = t => 1 - Math.pow(1 - t, 3);
+const spring = t => t >= 1 ? 1 : 1 - Math.pow(1 - t, 3) * Math.cos(t * 5);
+
+function drawPlant(p, t) {
+  const sway = calm ? 0 : Math.sin(t * .7 + p.phase) * p.r * .05;
+  const grow = soft(clamp(p.b * 1.7, 0, 1)), open = clamp((p.b - .32) / .68, 0, 1);
+  const x = p.root + (p.x - p.root) * grow + sway, y = H + 40 + (p.y - H - 40) * grow;
+  gx.strokeStyle = ['#4f7566', '#3d5a5c', '#31425a'][p.row];
+  gx.lineWidth = p.r * .075; gx.lineCap = 'round';
+  gx.beginPath(); gx.moveTo(p.root, H + 10); gx.quadraticCurveTo(p.root, (y + H) / 2, x, y); gx.stroke();
+  if (open <= 0) return;
+  const art = sprites[p.pick][p.row], d = p.r * 2.15;
+  gx.save();
+  gx.translate(x, y); gx.rotate(p.lean + sway * .006); gx.scale(1, p.squash); gx.rotate(p.turn);
+  if (open >= 1) gx.drawImage(art.full, -d / 2, -d / 2, d, d);
+  else {
+    const n = art.layers.length;
+    for (let i = 0; i < n; i++) {
+      // The heart shows first, then each ring unfurls outward
+      const q = spring(clamp(open * 1.8 - (n - 1 - i) / n * .8, 0, 1));
+      if (q <= .01) continue;
+      const s = d * q;
+      gx.save(); gx.rotate((1 - q) * -1.1); gx.drawImage(art.layers[i], -s / 2, -s / 2, s, s); gx.restore();
+    }
+  }
+  gx.restore();
+}
+
+const [glow, glowPen] = sheet();
+{
+  const f = glowPen.createRadialGradient(0, 0, 0, 0, 0, SIZE / 2);
+  f.addColorStop(0, 'rgba(255,240,205,1)'); f.addColorStop(.1, 'rgba(255,226,160,.7)');
+  f.addColorStop(.35, 'rgba(255,206,120,.16)'); f.addColorStop(1, 'rgba(255,200,110,0)');
+  glowPen.fillStyle = f; glowPen.fillRect(-SIZE / 2, -SIZE / 2, SIZE, SIZE);
+}
+let last = 0;
+const bits = [];
+function frame(ms) {
+  const t = ms / 1000, dt = Math.min(.05, t - last); last = t;
+  gx.clearRect(0, 0, W, H);
+  for (const p of plants) if (p.row <= stage && p.b < 1) {
+    p.since += dt;
+    if (calm) p.b = 1; else if (p.since > p.wait) p.b = Math.min(1, p.b + dt / 2.4);
+  }
+  for (let row = 2; row >= 0; row--) {
+    for (const l of foliage) if (l.row === row) {
+      const q = soft(clamp(plants[l.of].b * 1.5, 0, 1));
+      if (q <= 0) continue;
+      gx.save(); gx.translate(l.x, l.y + (1 - q) * l.r * 2);
+      gx.rotate(l.a + (calm ? 0 : Math.sin(t * .8 + l.phase) * .04));
+      gx.drawImage(l.img, -l.r * q * .8, -l.r * 2 * q, l.r * 1.6 * q, l.r * 2 * q); gx.restore();
+    }
+    for (const p of plants) if (p.row === row && p.b > 0) drawPlant(p, t);
+  }
+  for (const f of flies) {
+    const a = Math.max(0, Math.sin(t * f.s + f.p)) * .8;
+    const x = f.x + Math.sin(t * .25 + f.p) * 30, y = f.y + Math.cos(t * .2 + f.p * 2) * 24;
+    gx.globalAlpha = a; gx.drawImage(glow, x - 13, y - 13, 26, 26);
+  }
+  gx.globalAlpha = 1;
+
+  sx.clearRect(0, 0, W, H);
+  if (!calm && stage === 2 && bits.length < 14 && Math.random() < .03) bits.push(newPetal(Math.random() * W, -20, 0, 40));
+  for (let i = bits.length - 1; i >= 0; i--) {
+    const b = bits[i];
+    b.vy += (b.fall - b.vy) * dt * 1.5; b.vx *= 1 - dt * 1.2;
+    b.x += (b.vx + Math.sin(t * 1.4 + b.p) * 24) * dt; b.y += b.vy * dt; b.a += b.spin * dt;
+    if (b.y > H + 30) { bits.splice(i, 1); continue; }
+    sx.save(); sx.translate(b.x, b.y); sx.rotate(b.a); sx.scale(1, .35 + .65 * Math.abs(Math.cos(t * 1.7 + b.p)));
+    sx.fillStyle = b.c; sx.beginPath(); sx.moveTo(0, b.r);
+    sx.bezierCurveTo(-b.r * 1.3, 0, -b.r * .7, -b.r, 0, -b.r * .8);
+    sx.bezierCurveTo(b.r * .7, -b.r, b.r * 1.3, 0, 0, b.r); sx.fill(); sx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+const PETALS = ['#f6e0fb', '#c98be0', '#8250c8', '#a99be6', '#ffffff', '#a56ad6', '#cdb4f4'];
+function newPetal(x, y, vx, vy) {
+  return { x, y, vx, vy, fall: 45 + Math.random() * 55, a: Math.random() * TAU, spin: Math.random() * 3 - 1.5,
+    p: Math.random() * TAU, r: 6 + Math.random() * 7, c: PETALS[Math.floor(Math.random() * PETALS.length)] };
+}
+function burst(x, y, n) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.7, v = 250 + Math.random() * 850;
+    bits.push(newPetal(x, y, Math.cos(a) * v, Math.sin(a) * v));
+  }
+}
+
+/* ---------- Music box: "Happy Birthday" ---------- */
+let audio, master, tune, musicOn = true;
+// [semitones above G4, beats]
+const NOTES = [[0,.75],[0,.25],[2,1],[0,1],[5,1],[4,2],[0,.75],[0,.25],[2,1],[0,1],[7,1],[5,2],
+  [0,.75],[0,.25],[12,1],[9,1],[5,1],[4,1],[2,2],[10,.75],[10,.25],[9,1],[5,1],[7,1],[5,3]];
+function ring(semi, at, vol) {
+  [[1, 1, 1.7], [2, .32, 1], [4, .13, .5]].forEach(([mult, level, long]) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 392 * Math.pow(2, semi / 12) * mult;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol * level, at + .008);
+    g.gain.exponentialRampToValueAtTime(.0001, at + long);
+    o.connect(g).connect(master); o.start(at); o.stop(at + long + .05);
+  });
+}
+function play() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!audio) { audio = new Ctx(); master = audio.createGain(); master.gain.value = musicOn ? .3 : 0; master.connect(audio.destination); }
+  audio.resume();
+  clearTimeout(tune);
+  let at = audio.currentTime + .5;
+  for (const [n, beats] of NOTES) { ring(n + 12, at, .5); if (beats >= 1) ring(n, at, .16); at += beats * .56; }
+  tune = setTimeout(play, (at - audio.currentTime + 4) * 1000);
+}
+$('sound').onclick = () => {
+  musicOn = !musicOn;
+  $('sound').setAttribute('aria-pressed', musicOn);
+  if (master) master.gain.setTargetAtTime(musicOn ? .3 : 0, audio.currentTime, .08);
+};
+document.addEventListener('visibilitychange', () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
+
+/* ---------- Moving between scenes ---------- */
+let current = 'welcome', moving = false;
+function go(id) {
+  if (moving) return;
+  moving = true;
+  const from = $(current), to = $(id);
+  from.classList.add('leaving');
+  setTimeout(() => {
+    from.hidden = true; from.classList.remove('leaving');
+    to.hidden = false; to.scrollTop = 0; current = id; moving = false;
+    document.body.classList.toggle('candlelight', id === 'cake');
+    document.body.classList.toggle('reading', id === 'letter');
+    to.querySelector('[tabindex]')?.focus({ preventScroll: true });
+  }, calm ? 0 : 480);
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === 'cake') light(); go(b.dataset.go); });
+
+$('envelope').onclick = () => {
+  if ($('envelope').classList.contains('open')) return;
+  $('envelope').classList.add('open');
+  setTimeout(() => { stage = Math.max(stage, 1); resetNo(); go('question'); }, calm ? 900 : 2600);
+};
+
+/* The "No" button that always runs away */
+const TEASES = [['🤔', 'Are you sure?'], ['✋', 'Stop that!'], ['👉', 'Try the other button.'],
+  ['😤', 'Eeeei…'], ['🎉', 'I will make you celebrate.'], ['😭', 'Nooo…']];
+const TEASE_EVERY = 3;
+let dodges = 0, dodgedAt = 0, popTimer;
+function write([icon, text]) {
+  const face = document.createElement('span');
+  face.textContent = icon; face.setAttribute('aria-hidden', 'true');
+  $('tease').replaceChildren(face, text);
+}
+// Finds room for the message right beside "No"; cover is how much it would hide
+function besideNo(no) {
+  const el = $('tease');
+  const w = el.offsetWidth, h = el.offsetHeight, gap = 12;
+  const mid = (no.left + no.right - w) / 2, up = no.top - h - gap, down = no.bottom + gap, level = (no.top + no.bottom - h) / 2;
+  const spots = [[mid, up], [mid, down], [no.right + gap, level], [no.left - w - gap, level],
+    [no.left, up], [no.right - w, up], [no.left, down], [no.right - w, down]];
+  const taken = [no, $('yes').getBoundingClientRect(), document.querySelector('#question h1').getBoundingClientRect(), $('sound').getBoundingClientRect()];
+  let best, least = Infinity;
+  for (const spot of spots) {
+    const x = clamp(spot[0], 10, innerWidth - w - 10), y = clamp(spot[1], 10, innerHeight - h - 10);
+    const cover = taken.reduce((sum, b) => sum
+      + Math.max(0, Math.min(x + w, b.right) - Math.max(x, b.left)) * Math.max(0, Math.min(y + h, b.bottom) - Math.max(y, b.top)), 0);
+    if (cover < least) { least = cover; best = [x, y]; }
+  }
+  return { at: best, cover: least };
+}
+function popup([x, y]) {
+  const el = $('tease');
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(popTimer); popTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+function resetNo() {
+  dodges = 0; $('tease').classList.remove('show'); $('no').style.transform = '';
+}
+function dodge() {
+  const now = performance.now();
+  if (now - dodgedAt < 350) return;
+  dodgedAt = now;
+  const no = $('no');
+  const area = $('choices'), yes = $('yes');
+  const w = no.offsetWidth, h = no.offsetHeight, x0 = no.offsetLeft, y0 = no.offsetTop;
+  const now0 = no.getBoundingClientRect(), box = area.getBoundingClientRect();
+  // Only every third escape gets a message
+  dodges++;
+  const speaks = dodges % TEASE_EVERY === 0;
+  if (speaks) write(TEASES[(dodges / TEASE_EVERY - 1) % TEASES.length]);
+  let x, y, tries = 0, clash, spot;
+  do {
+    x = Math.random() * (area.clientWidth - w); y = Math.random() * (area.clientHeight - h);
+    clash = (Math.abs(x - yes.offsetLeft) < Math.max(w, yes.offsetWidth) + 14 && Math.abs(y - yes.offsetTop) < h + 10)
+      || Math.hypot(x - (now0.left - box.left), y - (now0.top - box.top)) < 90;
+    if (speaks && !clash) {
+      const left = box.left + x, top = box.top + y;
+      spot = besideNo({ left, top, right: left + w, bottom: top + h });
+      clash = spot.cover > 0;
+    }
+  } while (clash && ++tries < 200);
+  no.style.transform = `translate(${x - x0}px, ${y - y0}px)`;
+  if (speaks && spot) popup(spot.at); else $('tease').classList.remove('show');
+}
+function celebrate() { if (moving) return; stage = 2; play(); go('birthday'); }
+$('no').addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') dodge(); });
+$('no').onclick = dodge;
+$('yes').onclick = celebrate;
+
+/* ---------- The cake ---------- */
+{
+  let d = 'M70 36', x = 70;
+  const drops = [34, 58, 40, 70, 46, 62, 38, 66, 44, 56], w = 320 / drops.length;
+  drops.forEach((h, i) => {
+    const curve = n => 20 * Math.sin((n - 70) / 320 * Math.PI);
+    const y1 = 44 + curve(x + w / 2) + h * .62, y2 = 46 + curve(x + w);
+    d += ` L${x} ${y1 - 12} Q${x + w * .36} ${y1 + 14} ${x + w * .72} ${y1 - 12} L${x + w * .72} ${y2 + 6} Q${x + w * .86} ${y2 - 4} ${x + w} ${y2 + 6}`;
+    x += w;
+  });
+  $('icing').setAttribute('d', d + ' L390 36z');
+  let dots = '';
+  for (let i = 0; i <= 36; i++) {
+    const a = Math.PI * i / 36;
+    dots += `<circle cx="${230 - 198 * Math.cos(a)}" cy="${232 + 19 * Math.sin(a)}" r="7.500"/>`;
+  }
+  $('pearls').innerHTML = dots;
+  const put = (pick, cx, cy, r) => `<image href="${sprites[pick][0].full.toDataURL()}" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}"/>`;
+  const leaf = (cx, cy, r, a) => `<image href="${leaves[0].toDataURL()}" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" transform="rotate(${a} ${cx} ${cy})"/>`;
+  $('sugar').innerHTML = leaf(62, 138, 30, -70) + leaf(196, 172, 28, 80) + leaf(110, 118, 28, 10) + leaf(392, 196, 26, 70)
+    + put(5, 158, 164, 31) + put(1, 82, 152, 34) + put(0, 122, 160, 42) + put(8, 188, 176, 19) + put(3, 362, 206, 28) + put(4, 334, 218, 19);
+  $('candles').innerHTML = [1, 2, 3, 4, 5].map(n =>
+    `<button class="candle" type="button" aria-label="Blow out candle ${n}"><span class="stick"></span><span class="flame"></span></button>`).join('');
+}
+const candles = [...document.querySelectorAll('.candle')];
+function light() {
+  candles.forEach(c => { c.classList.remove('out'); c.disabled = false; });
+  $('wish').textContent = 'Make a wish, Mino';
+  $('hint').textContent = 'Then tap each candle to blow it out.';
+  $('relight').hidden = $('again').hidden = true;
+  document.body.classList.toggle('candlelight', current === 'cake');
+}
+candles.forEach(c => c.onclick = () => {
+  c.classList.add('out'); c.disabled = true;
+  if (candles.some(k => !k.disabled)) return;
+  setTimeout(() => {
+    document.body.classList.remove('candlelight');
+    $('wish').textContent = 'May it come true';
+    $('hint').textContent = 'Ayyandi loves you.. more than you think..';
+    $('relight').hidden = $('again').hidden = false;
+    const r = document.querySelector('.cake').getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * .35, 150);
+    if (!calm) setTimeout(() => { burst(W * .12, H * .75, 60); burst(W * .88, H * .75, 60); }, 600);
+  }, calm ? 0 : 700);
+});
+$('relight').onclick = light;
+$('again').onclick = () => { $('envelope').classList.remove('open'); go('welcome'); };
+
+plant();
+let resizing;
+addEventListener('resize', () => {
+  clearTimeout(resizing);
+  // Phone address bars change the height constantly; only replant for real changes
+  resizing = setTimeout(() => { if (innerWidth !== W || Math.abs(innerHeight - H) > 120) plant(); }, 200);
+});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
