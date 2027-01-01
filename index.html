@@ -144,7 +144,8 @@ h1:focus, h2:focus { outline: 0; }
   80% { transform: scale(1.04) rotate(1deg); }
   100% { opacity: 1; transform: none; }
 }
-#birthday .btn { margin-top: 26px; animation: arrive .9s 3s var(--ease) both; }
+#birthday .btn { min-height: 44px; padding: 8px 22px 9px; font-size: 1.05rem; margin-top: 26px; animation: appear 1.2s 6s var(--ease) both; }
+@keyframes appear { from { opacity: 0; visibility: hidden; transform: translateY(18px); } }
 
 /* Letter */
 #letter { padding-bottom: 20px; justify-content: safe center; }
